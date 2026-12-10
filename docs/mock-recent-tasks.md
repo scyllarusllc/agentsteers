@@ -21,6 +21,16 @@ Example `tools/call` params:
 {"name":"get_recent_tasks","arguments":{}}
 ```
 
+Run the isolated checks from the repository root:
+
+```sh
+PYTHONPATH=src python scripts/verify_recent_mock_tasks.py
+```
+
+This uses only Python's standard library. It does **not** start any public
+service or connect to GitHub. The checklist below must still be reviewed
+before considering a release.
+
 Verification checklist for an authorized local mock test environment:
 - Without `AGENTSTEERS_MCP_MOCK_ENABLED=1`, the endpoint remains unavailable.
 - Authenticated `tools/list` contains `get_recent_tasks`.
