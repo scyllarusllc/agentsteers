@@ -1,0 +1,24 @@
+name: Mock recent tasks security checks
+
+on:
+  pull_request:
+    paths:
+      - "src/agentsteers/actor_jobs.py"
+      - "src/agentsteers/persistent_mock_jobs.py"
+      - "src/agentsteers/mock_http_mcp.py"
+      - "scripts/verify_recent_mock_tasks.py"
+      - ".github/workflows/mock-recent-tasks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recent-tasks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Run isolated mock-only tests
+        run: PYTHONPATH=src python3 scripts/verify_recent_mock_tasks.py
