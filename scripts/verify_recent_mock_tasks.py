@@ -107,6 +107,11 @@ class MockMcpToolTests(unittest.TestCase):
         response["body"] = b"".join(mock_http_mcp.application(environ, start_response))
         return response
 
+    def test_disabled_endpoint_stays_unavailable(self):
+        with patch.dict(os.environ, {"AGENTSTEERS_MCP_MOCK_ENABLED": "0"}, clear=True):
+            response = self._request("tools/list")
+        self.assertTrue(response["status"].startswith("404"))
+
     def test_recent_tool_is_read_only_and_requires_authentication(self):
         env = {
             "AGENTSTEERS_MCP_MOCK_ENABLED": "1",
@@ -141,6 +146,13 @@ class MockMcpToolTests(unittest.TestCase):
                 json.loads(recent["body"])["result"]["content"][0]["text"])
             self.assertEqual(result["tasks"][0]["task_id"], created["task_id"])
             self.assertNotIn("secret test text", recent["body"].decode())
+
+            malformed = self._request("tools/call", {
+                "name": "get_recent_tasks", "arguments": {"task_id": "unexpected"},
+            })
+            error = json.loads(malformed["body"])["error"]
+            self.assertEqual(error["code"], -32602)
+
 
 
 if __name__ == "__main__":
