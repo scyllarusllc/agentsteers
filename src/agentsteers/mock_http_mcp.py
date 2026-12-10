@@ -31,6 +31,11 @@ METHODS = {
         "inputSchema": {"type": "object", "properties": {},
                         "required": [], "additionalProperties": False},
     },
+    "get_recent_tasks": {
+        "description": "Read up to 20 recent mock tasks visible to this actor; metadata only.",
+        "inputSchema": {"type": "object", "properties": {},
+                        "required": [], "additionalProperties": False},
+    },
     "get_task_status": {"description": "Read a mock task status.", "inputSchema": {
         "type": "object", "properties": {"task_id": {"type": "string"}},
         "required": ["task_id"], "additionalProperties": False}},
@@ -156,6 +161,8 @@ def application(environ, start_response):
             outcome = store.submit(principal, arguments["repository"], arguments["instruction"])
         elif name == "get_queue_summary":
             outcome = store.summary(principal)
+        elif name == "get_recent_tasks":
+            outcome = store.recent(principal)
         elif name == "get_task_status":
             outcome = store.status(principal, arguments["task_id"])
         elif name == "get_task_result":

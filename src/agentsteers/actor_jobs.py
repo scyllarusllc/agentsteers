@@ -76,6 +76,19 @@ class ActorScopedMockJobs:
                 "cancelled": sum(job["status"] == "cancelled" for job in owned),
             }
 
+    def recent(self, principal: Principal) -> dict:
+        """List up to 20 recent tasks visible to this actor; metadata only."""
+        with self._lock:
+            visible = [
+                {"task_id": job_id, "repository": job["repository"],
+                 "status": job["status"], "created_at": job["created_at"]}
+                for job_id, job in self._jobs.items()
+                if job["owner"] == principal.subject
+                and job["repository"] in principal.repositories
+            ]
+        visible.sort(key=lambda item: (item["created_at"], item["task_id"]), reverse=True)
+        return {"ok": True, "mode": "mock_only", "tasks": visible[:20]}
+
     def status(self, principal: Principal, job_id: str) -> dict:
         with self._lock:
             job = self._owned(principal, job_id)

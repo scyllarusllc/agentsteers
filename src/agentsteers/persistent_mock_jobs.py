@@ -123,6 +123,25 @@ class PersistentMockJobs:
                 "queued_mock": counts.get("queued_mock", 0),
                 "cancelled": counts.get("cancelled", 0)}
 
+    def recent(self, principal: Principal):
+        """List up to 20 actor-visible tasks; never return instructions/results."""
+        if not principal.repositories:
+            return {"ok": True, "mode": "mock_only", "tasks": []}
+        repos = sorted(principal.repositories)
+        placeholders = ",".join("?" for _ in repos)
+        with self._db() as db:
+            rows = db.execute(
+                "SELECT id, repository, state, created_at FROM mock_jobs "
+                "WHERE owner=? AND repository IN (" + placeholders + ") "
+                "ORDER BY created_at DESC, id DESC LIMIT 20",
+                (principal.subject, *repos),
+            ).fetchall()
+        return {"ok": True, "mode": "mock_only", "tasks": [
+            {"task_id": row["id"], "repository": row["repository"],
+             "status": row["state"], "created_at": row["created_at"]}
+            for row in rows
+        ]}
+
     def status(self, principal: Principal, job_id: str):
         with self._db() as db:
             row = self._owned(db, principal, job_id)
